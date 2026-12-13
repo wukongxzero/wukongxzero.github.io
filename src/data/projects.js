@@ -302,6 +302,90 @@ export const projects = [
     },
   ],
 },
+  {
+  slug: "ai-racing-challenge",
+  title: "AI Racing Challenge — MPCC vs PPO vs MPPI vs Pure Pursuit",
+  subtitle:
+    "Same simulated 1:10 car, same tracks: model-based control is fastest when its model is right; PPO with randomized friction is the one that still finishes when grip drops 30%",
+  year: "2026",
+  tier: 1,
+
+  tags: ["Python", "Reinforcement Learning", "PPO", "Stable-Baselines3", "MPC", "MPCC", "MPPI", "acados", "MuJoCo", "Domain Randomization", "Evaluation"],
+
+  hero: "/projects/ai-racing/race_4_all_hidden_mu0.7_not_told.gif",
+  heroFit: "contain",
+
+  links: {
+    github: "https://github.com/wukongxzero/AI-racing-challenge",
+    video: "/projects/ai-racing/race_4_all_hidden_mu0.7_not_told.mp4",
+  },
+
+  role: "Team project (4 people), ROB-GY 6323 RL & Optimal Control — I owned the PPO workstream, the friction-sweep evaluation and the main race ruleset",
+
+  systemOverview:
+    "Five drivers race the same simulated 1:10 car (MuJoCo) on the same tracks at 20 Hz: Pure Pursuit, MPCC (model predictive contouring control), a robust MPCC, MPPI and a PPO agent. Car, track and limits are identical, so differences come from the controllers alone. Each is evaluated on a training track and a hidden track, at normal grip and at 30% less grip, with the controllers either told or not told about the change.",
+
+  problem:
+    "Compare learned and optimization-based controllers fairly: same car, same rules, a held-out track, and a model mismatch (lower friction the controllers don't know about).",
+
+  approach: [
+    "Designed the PPO problem: 15-D observation (velocities, steering, contouring/heading error, previous action, track curvature ahead, half-width), progress reward with small penalties on lateral error, heading error, action change and time, and termination on leaving the track, reversing or stalling.",
+    "Trained PPO (Stable-Baselines3, 64×64 actor and critic, 8 parallel envs, 1M steps) with friction randomized between 0.6 and 1.0, and compared against PPO trained at fixed grip across 3 seeds.",
+    "Built the friction-sweep evaluation: every controller on both tracks at μ 1.0 and μ 0.7, told and not told, 3 laps per run, with lap times, off-track counts and per-step compute time.",
+  ],
+
+  results: [
+    "Normal grip, hidden track: MPCC fastest (14.08 s), PPO second (14.89 s) at 0.15 ms per step vs ~5–6 ms for MPCC.",
+    "30% less grip, not told: MPCC, robust MPCC and Pure Pursuit leave the road; PPO with randomized friction is the fastest clean finisher (18.0 s on the hidden track), MPPI also finishes (19.2 s).",
+    "PPO without friction randomization failed at low grip in 0/3 seeds — the randomization is what makes it robust, and only inside its training range (μ 0.6–1.0).",
+  ],
+
+  gallery: [
+    { type: "video", title: "Low grip, controllers not told (hidden track)", src: "/projects/ai-racing/race_4_all_hidden_mu0.7_not_told.mp4", caption: "μ 0.7, models still assume 1.0: MPCC, robust MPCC and Pure Pursuit go off; PPO and MPPI finish." },
+    { type: "video", title: "Normal grip (hidden track)", src: "/projects/ai-racing/race_2_all_hidden_mu1.0.mp4", caption: "All five controllers as ghost cars, one lap from a standing start." },
+    { type: "video", title: "PPO without friction randomization, low grip", src: "/projects/ai-racing/race_6_ppo_NO_randomization_hidden_mu0.7.mp4", caption: "Trained at fixed grip: fails when grip drops." },
+    { type: "video", title: "PPO with friction randomization, low grip", src: "/projects/ai-racing/race_7_ppo_randomized_hidden_mu0.7.mp4", caption: "Trained with μ randomized in [0.6, 1.0]: finishes." },
+  ],
+},
+  {
+  slug: "synapsense",
+  title: "SynapSense — Wrist-Worn Seizure-Motion Detector",
+  subtitle:
+    "nRF52840 + 6-axis IMU firmware: fixed-rate sampling, FFT features, a two-stage detector and a BLE alert to a phone",
+  year: "2026",
+  tier: 2,
+
+  tags: ["C++", "Embedded", "nRF52840", "IMU", "FFT", "BLE", "PlatformIO", "Unit Testing"],
+
+  hero: "/projects/_placeholder/hero.jpg",
+  heroFit: "cover",
+
+  links: {
+    github: "https://github.com/wukongxzero/synapsense",
+    video: "",
+  },
+
+  role: "Team project, ECE-GY 6483 Real-Time Embedded Systems — I wrote the sampling, feature and detector firmware; a teammate wrote the BLE layer",
+
+  systemOverview:
+    "A Seeed XIAO nRF52840 Sense samples its LSM6DS3 IMU at 104 Hz into a 250-sample window (~2.4 s, a new window every ~1.2 s). Each window gives motion RMS, gyro rate and the dominant frequency from a 256-point Hann-windowed FFT. A two-stage detector flags hard rhythmic motion in the 2.5–6.5 Hz band, confirms it over 3 windows in a row, raises one alert and then cools down. The alert goes to a phone over BLE.",
+
+  problem:
+    "Detect sustained, rhythmic, seizure-like shaking on a small wrist device without false alarms from walking, typing or brushing teeth, and without letting the radio disturb the sampling timing.",
+
+  approach: [
+    "Fixed-rate sampling with a tick counter so missed samples are counted and invalid windows are thrown away instead of silently used.",
+    "Burst IMU reads with read-error checks; per-half-window validity tracking.",
+    "Two-stage detector (candidate → confirm → alert → cooldown) in plain C++ with no Arduino includes, so it runs in native unit tests on a PC.",
+    "Thresholds tuned from recorded CSV logs of rest, walking, typing, brushing teeth and hard shaking.",
+    "BLE is serviced only between sampling ticks so it never blocks the sampling loop.",
+  ],
+
+  results: [
+    "Shake → red LED + ALERT on the phone, tested live on hardware.",
+    "Detector and alert logic covered by native unit tests.",
+  ],
+},
 
   // =========================
   // SELECTED (Tier 2)
