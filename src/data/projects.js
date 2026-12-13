@@ -310,6 +310,77 @@ export const projects = [
   // SELECTED (Tier 2)
   // =========================
   {
+  slug: "asro-slam",
+  title: "ASRo — Visual SLAM Pipeline for a 6-Wheel Robot",
+  subtitle:
+    "RealSense D455 RGB-D + IMU + EKF + RTAB-Map in Isaac Sim, debugged one silent failure at a time",
+  year: "2026",
+  tier: 2,
+  tags: [
+    "ROS2 (Jazzy)",
+    "Isaac Sim",
+    "SLAM",
+    "RTAB-Map",
+    "EKF",
+    "robot_localization",
+    "RealSense D455",
+    "tf2",
+    "DDS QoS",
+  ],
+
+  hero: "/projects/_placeholder/hero.jpg",
+  heroFit: "cover",
+
+  links: {
+    github: "https://github.com/wukongxzero/WALL_E",
+  },
+
+  systemOverview:
+    "ASRo is a 6-wheel platform simulated in NVIDIA Isaac Sim with its own SLAM sensor pipeline: a RealSense D455 RGB-D camera and IMU feed an EKF (robot_localization) for odometry, and RTAB-Map builds the map. It shares a scene and an Isaac Lab RL environment with WALL-E, generalized so both robots can train in the same environment.",
+
+  problem:
+    "Get a simulated RGB-D SLAM pipeline producing a correct map — where most failures are silent: wrong frames, wrong QoS, or bad scene assets produce no errors, just empty or wrong output.",
+
+  approach: [
+    "Built the D455 + IMU → EKF → RTAB-Map pipeline in Isaac Sim with a ROS2 bridge.",
+    "Diagnosed a camera mounted 90° off the robot's forward axis (it inherited the D455 asset's own axis convention); fixed it with a corrective rotation and verified it with a hand-written tf2 lookup script.",
+    "Found an RViz map display silently dropping every message: a Volatile subscriber against RTAB-Map's Transient Local publisher, an incompatible DDS QoS pairing.",
+    "Fixed a near-black scene caused by a DomeLight texture authored relative to a stray scratch file.",
+    "Started an event-sequenced ROS2 launch (readiness-check nodes gating each stage) to replace a manual three-terminal startup order.",
+  ],
+
+  decisions: [
+    {
+      title: "Verify with evidence before blaming the GPU",
+      detail:
+        "A location-specific black render looked like GPU throttling; an A/B test against the default spawn under identical GPU state showed it wasn't, which kept the investigation honest.",
+    },
+    {
+      title: "Check frames and QoS first",
+      detail:
+        "In ROS2, a wrong TF frame or an incompatible QoS pairing produces no error, only silence. Checking them early catches the most common invisible failures.",
+    },
+  ],
+
+  ownership: [
+    "Sensor pipeline and EKF/RTAB-Map configuration.",
+    "Camera mount, lighting, and RViz debugging with before/after verification.",
+    "tf2 verification script and launch sequencing design.",
+  ],
+
+  results: [
+    "Camera forward axis verified correct in the odom frame via tf2.",
+    "RTAB-Map map visible in RViz after fixing the QoS durability mismatch.",
+    "Shared Isaac Lab environment generalized to train both ASRo and WALL-E.",
+  ],
+
+  bullets: [
+    "Built a D455 + EKF + RTAB-Map SLAM pipeline in Isaac Sim",
+    "Fixed silent failures: a 90°-off camera mount and a QoS durability mismatch",
+    "Verified fixes with tf2 lookups and A/B tests, not guesses",
+  ],
+},
+  {
     slug: "sae-baja",
     title: "SAE BAJA — Captain,Suspension & Vehicle Dynamics (Gas Monkeys Racing)",
     subtitle:
