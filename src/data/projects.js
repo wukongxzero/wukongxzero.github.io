@@ -162,7 +162,7 @@ export const projects = [
   slug: "wall-e-autonomy",
   title: "WALL-E — Autonomous Tank Robot",
   subtitle:
-    "Full-stack mobile robot: ROS2 nav stack, SLAM, natural-language control, and a working Isaac Lab RL training pipeline",
+    "Mobile robot software: ROS2 stack, safety state machine, natural-language control, and a working Isaac Lab RL training pipeline",
   year: "2026–",
   tier: 1,
 
@@ -173,7 +173,6 @@ export const projects = [
     "SLAM",
     "RTAB-Map",
     "Nav2",
-    "YOLO",
     "LLM / Ollama",
     "Isaac Sim",
     "Isaac Lab",
@@ -194,17 +193,17 @@ export const projects = [
   role: "Software Developer (ROS2 autonomy, SLAM/navigation, teleop, and simulation)",
 
   systemOverview:
-    "WALL-E is a multi-person autonomous tank-tracked robot project; my work is entirely on the software side: the ROS2 navigation stack (SLAM via RTAB-Map, Nav2 for planning), a browser-based teleop UI over WebSockets, YOLO-based visual obstacle detection, and a local LLM (LLaMA 3.2 via Ollama) natural-language control layer that replaced joystick teleop as the default interface. Ported the software stack into NVIDIA Isaac Sim/Isaac Lab and built a working skrl-based RL training pipeline (PPO/TD3) to train a navigation policy.",
+    "WALL-E is a multi-person autonomous tank-tracked robot project; my work is entirely on the software side: the ROS2 navigation stack (Nav2 and an RTAB-Map SLAM pipeline, both set up but not yet tested end to end), a browser-based teleop UI over WebSockets, and a local LLM (LLaMA 3.2 via Ollama) natural-language control layer that replaced joystick teleop as the default interface. Ported the software stack into NVIDIA Isaac Sim/Isaac Lab and built a working skrl-based RL training pipeline (PPO/TD3) to train a navigation policy.",
 
   problem:
     "Build the full software stack for an autonomous mobile robot — mapping, localization, and navigation of a real environment — then extend it with perception and natural-language control, and finally a learned navigation policy trained in simulation.",
 
   approach: [
     "Built a browser-based teleop web UI communicating over a custom WebSocket gateway and tank-status serial protocol.",
-    "Implemented SLAM with RTAB-Map fused with a RealSense D435 depth camera, validated in both Gazebo and Isaac Sim.",
-    "Integrated the ROS2 Nav2 stack (AMCL, costmaps, planners) for autonomous goal navigation, with a safety architecture that routes sensor dropout, localization failure, and serial timeout faults through a state machine to a safe IDLE state.",
-    "Added YOLO-based visual obstacle detection feeding navigation decisions.",
-    "Replaced joystick teleop with llama_interpreter_node — a local LLaMA 3.2 (via Ollama) natural-language interpreter that turns spoken/typed commands into Nav2 goals, now the default control interface.",
+    "Set up an RTAB-Map SLAM pipeline with a RealSense D435 depth camera in Gazebo and Isaac Sim (not yet tested end to end).",
+    "Set up the ROS2 Nav2 stack (AMCL, costmaps, planners) for autonomous goal navigation (not yet tested end to end), with a safety architecture that routes sensor dropout, localization failure, and serial timeout faults through a state machine to a safe IDLE state.",
+    "Wrote yolo_nav_node: YOLOv8n detection + aligned depth → 3D object position → Nav2 NavigateToPose goal stopping 0.5 m short of the target (written and wired into the launch file; not yet tested, since Nav2 is untested).",
+    "Replaced joystick teleop with llama_interpreter_node — a local LLaMA 3.2 (via Ollama) natural-language interpreter that turns spoken/typed commands into timed teleop motions (e.g. drive forward for N seconds), now the default control interface.",
     "Ported the full robot + ROS2 bridge into NVIDIA Isaac Sim and built an Isaac Lab RL environment (shared base env/scene config classes, per-robot specialization) with a working skrl-based training loop supporting both PPO and TD3, selectable at the command line.",
   ],
 
@@ -232,22 +231,20 @@ export const projects = [
   ],
 
   ownership: [
-    "Full ROS2 autonomy stack: SLAM, Nav2 integration, safety state machine",
+    "ROS2 autonomy stack: Nav2 integration, safety state machine, SLAM pipeline (in progress)",
     "Browser-based teleop UI and WebSocket/serial communication protocol",
-    "YOLO perception integration and LLM-based natural-language control layer",
+    "LLM-based natural-language control layer",
     "Ongoing: Isaac Sim/Isaac Lab port and RL navigation policy training",
   ],
 
   results: [
-    "Autonomous goal navigation validated end-to-end in both Gazebo and Isaac Sim.",
-    "SLAM map-building confirmed with a real depth-camera feed inside Isaac Sim.",
     "Natural-language control adopted as the default operator interface, replacing joystick teleop entirely.",
     "Isaac Sim physics/drive validated (straight-line accuracy within centimeters over multi-meter runs); working skrl PPO/TD3 training pipeline built and validated end-to-end (real training loop, policy updates confirmed executing) in Isaac Lab.",
   ],
 
   bullets: [
     "Built the full ROS2 software stack for a multi-person autonomous tank robot project",
-    "SLAM (RTAB-Map) + Nav2 autonomous navigation, validated in Gazebo and Isaac Sim",
+    "Safety state machine routing sensor, localization and serial faults to a safe IDLE state; SLAM + Nav2 set up, testing next",
     "Local LLM (LLaMA 3.2) natural-language control replacing joystick teleop as the default interface",
     "Porting into NVIDIA Isaac Sim/Isaac Lab to train a reinforcement-learning navigation policy",
   ],
@@ -309,77 +306,6 @@ export const projects = [
   // =========================
   // SELECTED (Tier 2)
   // =========================
-  {
-  slug: "asro-slam",
-  title: "ASRo — Visual SLAM Pipeline for a 6-Wheel Robot",
-  subtitle:
-    "RealSense D455 RGB-D + IMU + EKF + RTAB-Map in Isaac Sim, debugged one silent failure at a time",
-  year: "2026",
-  tier: 2,
-  tags: [
-    "ROS2 (Jazzy)",
-    "Isaac Sim",
-    "SLAM",
-    "RTAB-Map",
-    "EKF",
-    "robot_localization",
-    "RealSense D455",
-    "tf2",
-    "DDS QoS",
-  ],
-
-  hero: "/projects/_placeholder/hero.jpg",
-  heroFit: "cover",
-
-  links: {
-    github: "https://github.com/wukongxzero/WALL_E",
-  },
-
-  systemOverview:
-    "ASRo is a 6-wheel platform simulated in NVIDIA Isaac Sim with its own SLAM sensor pipeline: a RealSense D455 RGB-D camera and IMU feed an EKF (robot_localization) for odometry, and RTAB-Map builds the map. It shares a scene and an Isaac Lab RL environment with WALL-E, generalized so both robots can train in the same environment.",
-
-  problem:
-    "Get a simulated RGB-D SLAM pipeline producing a correct map — where most failures are silent: wrong frames, wrong QoS, or bad scene assets produce no errors, just empty or wrong output.",
-
-  approach: [
-    "Built the D455 + IMU → EKF → RTAB-Map pipeline in Isaac Sim with a ROS2 bridge.",
-    "Diagnosed a camera mounted 90° off the robot's forward axis (it inherited the D455 asset's own axis convention); fixed it with a corrective rotation and verified it with a hand-written tf2 lookup script.",
-    "Found an RViz map display silently dropping every message: a Volatile subscriber against RTAB-Map's Transient Local publisher, an incompatible DDS QoS pairing.",
-    "Fixed a near-black scene caused by a DomeLight texture authored relative to a stray scratch file.",
-    "Started an event-sequenced ROS2 launch (readiness-check nodes gating each stage) to replace a manual three-terminal startup order.",
-  ],
-
-  decisions: [
-    {
-      title: "Verify with evidence before blaming the GPU",
-      detail:
-        "A location-specific black render looked like GPU throttling; an A/B test against the default spawn under identical GPU state showed it wasn't, which kept the investigation honest.",
-    },
-    {
-      title: "Check frames and QoS first",
-      detail:
-        "In ROS2, a wrong TF frame or an incompatible QoS pairing produces no error, only silence. Checking them early catches the most common invisible failures.",
-    },
-  ],
-
-  ownership: [
-    "Sensor pipeline and EKF/RTAB-Map configuration.",
-    "Camera mount, lighting, and RViz debugging with before/after verification.",
-    "tf2 verification script and launch sequencing design.",
-  ],
-
-  results: [
-    "Camera forward axis verified correct in the odom frame via tf2.",
-    "RTAB-Map map visible in RViz after fixing the QoS durability mismatch.",
-    "Shared Isaac Lab environment generalized to train both ASRo and WALL-E.",
-  ],
-
-  bullets: [
-    "Built a D455 + EKF + RTAB-Map SLAM pipeline in Isaac Sim",
-    "Fixed silent failures: a 90°-off camera mount and a QoS durability mismatch",
-    "Verified fixes with tf2 lookups and A/B tests, not guesses",
-  ],
-},
   {
     slug: "sae-baja",
     title: "SAE BAJA — Captain,Suspension & Vehicle Dynamics (Gas Monkeys Racing)",
