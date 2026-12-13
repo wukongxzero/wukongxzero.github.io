@@ -924,28 +924,6 @@ export const projects = [
 // =========================
 
 {
-  slug: "ml-modeling",
-  title: "ML Modeling Projects",
-  subtitle: "Applied modeling experiments with clear evaluation metrics",
-  year: "2023–2025",
-  tier: 3,
-  tags: ["Python", "Machine Learning", "Modeling"],
-  hero: "/projects/ml/ML.png",
-  links: { github: "https://github.com/wukongxzero" },
-
-  systemOverview:
-    "A collection of exploratory machine learning and learning-based control experiments focused on problem formulation, data pipelines, and quantitative evaluation. Emphasis is on modeling discipline and metrics rather than production ML systems.",
-
-  approach: [
-    "Customer Segmentation — clustering-based analysis with feature normalization and metric-driven evaluation",
-    "Sign Language Detection (LSTM) — sequence modeling for temporal gesture classification and performance evaluation",
-    "CartPole — learning-based control benchmark; reward shaping, convergence behavior, and stability tradeoffs",
-    "Time Pilot — reward-driven decision-making in a simulated environment",
-    "Autonomous Driving (Gym) — simulated driving behaviors using learning-based policies",
-  ],
-},
-
-{
   slug: "missile-analysis",
   title: "Supersonic Jet Interaction — CFD Research (Publication)",
   subtitle: "Numerical exploration of sonic injection into supersonic crossflow (CFD / compressible flow)",
